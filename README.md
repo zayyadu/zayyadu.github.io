@@ -9,29 +9,7 @@
 
   Run `npm run dev` to start the development server.
 
-  ## Waitlist storage
+  ## Live site
 
-  This landing page sends waitlist signups to a Supabase Edge Function, which stores them in your database.
-
-  Create a table such as `waitlist_signups` with at least these columns:
-
-  - `id` uuid primary key, default `gen_random_uuid()`
-  - `name` text
-  - `email` text unique
-  - `role` text
-  - `source` text
-  - `created_at` timestamptz default `now()`
-
-  Then add these environment variables in a local `.env` file:
-
-  - `VITE_SUPABASE_URL`
-  - `VITE_SUPABASE_ANON_KEY`
-
-  For the Edge Function, set these Supabase secrets:
-
-  - `SUPABASE_SERVICE_ROLE_KEY`
-  - `WAITLIST_TABLE` optional, defaults to `waitlist_signups`
-
-  The client sends signups to the Edge Function at `/functions/v1/waitlist`.
-  Deploy the function with `supabase functions deploy waitlist` after setting the secrets.
+  The landing page is published at `https://neldi.me`. Its calls to action open the NELDI app at `https://app.neldi.me`.
   

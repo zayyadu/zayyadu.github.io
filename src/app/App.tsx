@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import {
   Menu,
   X,
@@ -17,10 +17,7 @@ import {
   Globe,
 } from "lucide-react";
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL?.replace(/\/$/, "");
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-type WaitlistSource = "hero" | "footer";
+const APP_URL = "https://app.neldi.me";
 
 // ─── Data ───────────────────────────────────────────────────────────────────
 
@@ -30,48 +27,6 @@ const NAV_LINKS = [
   { label: "For Customers", href: "#for-customers" },
   { label: "FAQ", href: "#faq" },
 ];
-
-async function saveWaitlistEntry(input: {
-  email: string;
-  name?: string;
-  role?: string;
-  source: WaitlistSource;
-}) {
-  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-    throw new Error("Supabase is not configured yet. Add your project URL and anon key first.");
-  }
-
-  const response = await fetch(`${SUPABASE_URL}/functions/v1/waitlist`, {
-    method: "POST",
-    headers: {
-      apikey: SUPABASE_ANON_KEY,
-      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      name: input.name?.trim() || null,
-      email: input.email.trim().toLowerCase(),
-      role: input.role || null,
-      source: input.source,
-    }),
-  });
-
-  if (!response.ok) {
-    let message = "We could not save your signup. Please try again.";
-
-    try {
-      const error = await response.json();
-      message = error?.message || error?.error || error?.detail || error?.error_description || message;
-      if (response.status === 409 || error?.code === "23505") {
-        message = "This email is already on the waitlist.";
-      }
-    } catch {
-      // Ignore JSON parse failures and fall back to the generic message.
-    }
-
-    throw new Error(message);
-  }
-}
 
 const STEPS = [
   {
@@ -154,7 +109,7 @@ const WHY = [
 const FAQS = [
   {
     q: "When does NELDI launch?",
-    a: "NELDI is launching in Gombe State in Q4 2026. Sign up to the waitlist and you will be among the first to get access, plus exclusive early-adopter perks.",
+    a: "NELDI is now live in Gombe State. Open the NELDI app to browse local vendors, place an order, or start selling.",
   },
   {
     q: "Which areas do you deliver to?",
@@ -162,11 +117,11 @@ const FAQS = [
   },
   {
     q: "How do I become a vendor?",
-    a: "Join the waitlist as a Vendor. When we launch, you will receive a link to set up your store on the NELDI Vendor App. It takes under 10 minutes.",
+    a: "Open NELDI and choose the vendor option to start setting up your store. It takes under 10 minutes.",
   },
   /*{
-    q: "Is there a fee to join the waitlist?",
-    a: "None at all. Joining the waitlist is free and commits you to nothing. You will only pay when you make sales (vendors) or place orders (customers).",
+    q: "Is it free to get started?",
+    a: "Yes. Customers only pay for their orders, while vendors pay transparent fees only when they make sales.",
   }*/,
   {
     q: "What types of products can I sell on NELDI?",
@@ -247,10 +202,10 @@ function Nav() {
 
         <div className="flex items-center gap-3">
           <a
-            href="#waitlist"
+            href={APP_URL}
             className="px-5 py-2.5 rounded-full bg-[#1B5E20] text-white text-sm font-semibold hover:bg-[#145218] transition-colors shadow-md shadow-green-900/15 shrink-0"
           >
-            Join Waitlist
+            Open NELDI
           </a>
           <button
             onClick={() => setOpen(!open)}
@@ -386,7 +341,7 @@ function Hero() {
         <div className="pt-10 pb-14 md:pt-12 md:pb-20 md:pr-4 lg:pr-8">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#E8F5E9] text-[#008080] text-xs font-semibold uppercase tracking-widest mb-7">
             <span className="w-1.5 h-1.5 rounded-full bg-[#008080] animate-pulse" />
-            Launching Soon in Gombe State
+            Now Live in Gombe State
           </div>
 
           <h1 className="text-[clamp(30px,4.5vw,54px)] font-bold text-[#1A1A1A] leading-[1.1] mb-6 tracking-tight">
@@ -403,10 +358,10 @@ function Hero() {
 
           <div className="flex flex-wrap gap-4">
             <a
-              href="#waitlist"
+              href={APP_URL}
               className="px-7 py-3.5 rounded-xl bg-[#1B5E20] text-white font-semibold text-[15px] hover:bg-[#145218] transition-colors shadow-lg shadow-green-900/20 min-h-[48px] flex items-center"
             >
-              Join the Waitlist
+              Order on NELDI
             </a>
             <a
               href="#how-it-works"
@@ -512,10 +467,10 @@ function AudienceSection() {
               ))}
             </ul>
             <a
-              href="#waitlist"
+              href={APP_URL}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border-2 border-[#008080] text-[#008080] font-semibold text-sm hover:bg-[#008080] hover:text-white transition-colors min-h-[48px]"
             >
-              Join as a Vendor <ArrowRight size={15} />
+              Start Selling <ArrowRight size={15} />
             </a>
           </div>
 
@@ -548,10 +503,10 @@ function AudienceSection() {
               ))}
             </ul>
             <a
-              href="#waitlist"
+              href={APP_URL}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border-2 border-[#1B5E20] text-[#1B5E20] font-semibold text-sm hover:bg-[#1B5E20] hover:text-white transition-colors min-h-[48px]"
             >
-              Join as a Customer <ArrowRight size={15} />
+              Start Shopping <ArrowRight size={15} />
             </a>
           </div>
         </div>
@@ -677,184 +632,25 @@ function WhyNeldi() {
 
 // ─── Waitlist CTA ────────────────────────────────────────────────────────────
 
-function WaitlistCTA() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [role, setRole] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-  const [submittedEmail, setSubmittedEmail] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
-  const [footerEmail, setFooterEmail] = useState("");
-  const [footerSubmitted, setFooterSubmitted] = useState(false);
-  const [footerSubmitting, setFooterSubmitting] = useState(false);
-  const [footerError, setFooterError] = useState("");
-
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setErrorMessage("");
-
-    if (!name || !email || !role) {
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    try {
-      await saveWaitlistEntry({
-        name,
-        email,
-        role,
-        source: "hero",
-      });
-
-      setSubmittedEmail(email.trim().toLowerCase());
-      setSubmitted(true);
-      setName("");
-      setEmail("");
-      setRole("");
-    } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Something went wrong.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleFooterSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setFooterError("");
-
-    if (!footerEmail) {
-      return;
-    }
-
-    setFooterSubmitting(true);
-
-    try {
-      await saveWaitlistEntry({
-        email: footerEmail,
-        source: "footer",
-      });
-
-      setFooterSubmitted(true);
-      setFooterEmail("");
-    } catch (error) {
-      setFooterError(error instanceof Error ? error.message : "Something went wrong.");
-    } finally {
-      setFooterSubmitting(false);
-    }
-  };
-
+function LaunchCTA() {
   return (
-    <section id="waitlist" className="bg-[#1B5E20] border-t border-white/10 py-20">
+    <section id="start" className="bg-[#1B5E20] border-t border-white/10 py-20">
       <div className="max-w-4xl mx-auto px-5 md:px-10 text-center">
         <p className="text-xs font-semibold uppercase tracking-widest text-white/60 mb-3">
-          Limited Early Access
+          Now live in Gombe State
         </p>
         <h2 className="text-3xl md:text-5xl font-bold text-white mb-4 leading-tight">
-          Be the First to Use NELDI
+          Ready when you are
         </h2>
         <p className="text-white/80 text-lg mb-10 max-w-xl mx-auto leading-relaxed">
-          Sign up now and get early access plus exclusive launch perks
+          Order from trusted local vendors or set up your store on NELDI today.
         </p>
-
-        {submitted ? (
-          <div className="bg-white/15 rounded-2xl px-8 py-12 border border-white/20 max-w-md mx-auto">
-            <div className="w-16 h-16 rounded-full bg-white/25 flex items-center justify-center mx-auto mb-5">
-              <Check size={28} className="text-white" />
-            </div>
-            <h3 className="text-2xl font-bold text-white mb-2">You're on the list!</h3>
-            <p className="text-white/70 text-sm">
-              We'll reach out to <span className="text-white font-medium">{submittedEmail}</span> when
-              NELDI goes live in Gombe State.
-            </p>
-          </div>
-        ) : (
-          <>
-            <form
-              onSubmit={handleSubmit}
-              className="flex flex-col md:flex-row gap-3"
-            >
-              <input
-                type="text"
-                placeholder="Your name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-                className="flex-1 px-5 py-3.5 rounded-xl bg-white text-[#1A1A1A] placeholder-[#9CA3AF] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-white/60 min-h-[50px]"
-              />
-              <input
-                type="email"
-                placeholder="Email address"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="flex-1 px-5 py-3.5 rounded-xl bg-white text-[#1A1A1A] placeholder-[#9CA3AF] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-white/60 min-h-[50px]"
-              />
-              <select
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-                required
-                className="flex-1 px-5 py-3.5 rounded-xl bg-white text-[#1A1A1A] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-white/60 min-h-[50px] cursor-pointer"
-              >
-                <option value="" disabled>
-                  I am a...
-                </option>
-                <option value="vendor">Vendor</option>
-                <option value="customer">Customer</option>
-              </select>
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="px-7 py-3.5 rounded-xl bg-white text-[#1B5E20] font-bold text-sm hover:bg-[#F7F9F7] transition-colors shrink-0 min-h-[50px] shadow-lg shadow-black/10 disabled:opacity-70 disabled:cursor-not-allowed"
-              >
-                {isSubmitting ? "Joining..." : "Join Waitlist"}
-              </button>
-            </form>
-            {errorMessage ? (
-              <p className="mt-4 text-[#FFD6D6] text-xs">{errorMessage}</p>
-            ) : (
-              <p className="mt-4 text-white/45 text-xs">
-                No spam. We'll only email you about launch updates.
-              </p>
-            )}
-          </>
-        )}
-
-        {!submitted && (
-          <div className="mt-4">
-            <p className="text-white/60 text-xs mb-3 text-left md:text-center">
-              Prefer the quick signup? Drop just your email below.
-            </p>
-            <form
-              onSubmit={handleFooterSubmit}
-              className="flex flex-col sm:flex-row gap-2 max-w-md mx-auto"
-            >
-              <input
-                type="email"
-                placeholder="Your email"
-                value={footerEmail}
-                onChange={(e) => setFooterEmail(e.target.value)}
-                required
-                className="flex-1 min-w-0 px-4 py-3 rounded-xl bg-white/10 text-white placeholder-white/30 text-sm focus:outline-none focus:ring-1 focus:ring-[#008080] border border-white/10"
-              />
-              <button
-                type="submit"
-                disabled={footerSubmitting}
-                className="px-5 py-3 rounded-xl bg-[#0F3D13] text-white text-sm font-semibold hover:bg-[#145218] transition-colors shrink-0 disabled:opacity-70 disabled:cursor-not-allowed"
-              >
-                {footerSubmitting ? "Saving..." : "Quick Join"}
-              </button>
-            </form>
-            {footerError ? (
-              <p className="mt-2 text-[#FFD6D6] text-xs text-left md:text-center">{footerError}</p>
-            ) : footerSubmitted ? (
-              <p className="mt-2 text-[#C8F7D1] text-xs text-left md:text-center">
-                You are on the waitlist.
-              </p>
-            ) : null}
-          </div>
-        )}
+        <a
+          href={APP_URL}
+          className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-white text-[#1B5E20] font-bold text-[15px] hover:bg-[#F7F9F7] transition-colors min-h-[52px] shadow-lg shadow-black/10"
+        >
+          Open NELDI <ArrowRight size={17} />
+        </a>
       </div>
     </section>
   );
@@ -989,7 +785,7 @@ function Footer() {
               <li>Gombe State, Nigeria</li>
             </ul>
             <p className="text-white/35 text-xs">
-              Use the waitlist form above to join in one step.
+              Open NELDI to start ordering or selling today.
             </p>
           </div>
         </div>
@@ -1026,7 +822,7 @@ export default function App() {
       <HowItWorks />
       <FeaturesGrid />
       <WhyNeldi />
-      <WaitlistCTA />
+      <LaunchCTA />
       <FAQSection />
       <Footer />
     </div>
